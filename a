@@ -100,14 +100,14 @@ VexUI.DefaultProps = {
 VexUI.Themes = {
     Dark = {
         Name = "Dark",
-        Background = Color3.fromRGB(11, 14, 20),
-        SideBar = Color3.fromRGB(17, 22, 31),
-        Text = Color3.fromRGB(240, 245, 252),
-        ElementColor = Color3.fromRGB(23, 29, 40),
-        Outline = Color3.fromRGB(49, 60, 76),
-        Placeholder = Color3.fromRGB(16, 21, 30),
-        IconColor = Color3.fromRGB(203, 217, 234),
-        Accent = Color3.fromRGB(113, 206, 255),
+        Background = Color3.fromRGB(16, 16, 18),
+        SideBar = Color3.fromRGB(21, 21, 23),
+        Text = Color3.fromRGB(244, 244, 245),
+        ElementColor = Color3.fromRGB(29, 29, 32),
+        Outline = Color3.fromRGB(57, 57, 62),
+        Placeholder = Color3.fromRGB(23, 23, 26),
+        IconColor = Color3.fromRGB(222, 222, 225),
+        Accent = Color3.fromRGB(254, 254, 253),
     },
     Light = {
         Name = "Light",
@@ -182,17 +182,17 @@ end
 -- Keep the darkest tones on the canvas and add contrast in small steps.
 do
     local dark = VexUI.Themes.Dark
-    dark.CardHeader = Color3.fromRGB(27, 34, 46)
-    dark.NavSelected = Color3.fromRGB(29, 54, 74)
-    dark.NavHover = Color3.fromRGB(29, 38, 52)
-    dark.Control = Color3.fromRGB(31, 40, 54)
-    dark.ControlOutline = Color3.fromRGB(62, 78, 99)
-    dark.Muted = Color3.fromRGB(154, 170, 192)
-    dark.NavIcon = Color3.fromRGB(175, 191, 211)
-    dark.ToolbarIcon = Color3.fromRGB(199, 214, 232)
-    dark.Slider = {Track = Color3.fromRGB(48, 61, 80), ValueText = dark.Accent}
+    dark.CardHeader = Color3.fromRGB(34, 34, 37)
+    dark.NavSelected = Color3.fromRGB(48, 48, 52)
+    dark.NavHover = Color3.fromRGB(40, 40, 44)
+    dark.Control = Color3.fromRGB(40, 40, 44)
+    dark.ControlOutline = Color3.fromRGB(69, 69, 75)
+    dark.Muted = Color3.fromRGB(165, 165, 173)
+    dark.NavIcon = Color3.fromRGB(187, 187, 194)
+    dark.ToolbarIcon = Color3.fromRGB(218, 218, 222)
+    dark.Slider = {Track = Color3.fromRGB(76, 76, 82), ValueText = dark.Accent}
     dark.GlassPanel = dark.ElementColor
-    dark.GlassEdge = Color3.fromRGB(57, 70, 88)
+    dark.GlassEdge = Color3.fromRGB(65, 65, 71)
 end
 VexUI.Themes.Carbon.SideBar = Color3.fromRGB(25, 25, 28)
 VexUI.Themes.Carbon.CardHeader = Color3.fromRGB(34, 34, 38)
@@ -365,6 +365,14 @@ VexUI.Translations = {es = {
     ["Orange Sunset Sky"]="Cielo de atardecer naranja", ["Red Blue Nebula Sky"]="Cielo de nebulosa roja y azul",
     ["Red Dark Sky"]="Cielo rojo oscuro", ["Show Part"]="Mostrar pieza",
     ["Save"]="Guardar", ["Load"]="Cargar", ["Delete"]="Eliminar",
+    ["Global Chat"]="Chat global", ["Chat settings"]="Ajustes del chat",
+    ["Hide identities"]="Ocultar identidades", ["Show timestamps"]="Mostrar hora",
+    ["Only hides names and photos on this screen. Others can still see you."]="Solo oculta nombres y fotos en esta pantalla. Los demás aún te ven.",
+    ["Privacy"]="Privacidad", ["Conversation"]="Conversación", ["Chat notifications"]="Avisos del chat",
+    ["Notification sound"]="Sonido de aviso", ["Show message previews"]="Vista previa de mensajes",
+    ["Only when chat is closed"]="Solo con el chat cerrado", ["Auto-scroll chat"]="Desplazamiento automático",
+    ["Chat transparency"]="Transparencia del chat", ["Global Configs"]="Ajustes globales",
+    ["Discover"]="Explorar", ["My uploads"]="Mis archivos", ["+ Share config"]="+ Compartir",
     ["Send a message..."]="Escribe un mensaje...", ["Send ↑"]="Enviar ↑",
     ["Rules"]="Normas", ["I agree · Join chat"]="Acepto · Entrar al chat",
     ["Not now"]="Ahora no", ["Back to chat"]="Volver al chat", ["Connecting..."]="Conectando...",
@@ -4169,24 +4177,17 @@ function UI:_BuildWindow(Config, startup)
                     valueBox.Focused:Connect(function() focus(true) end)
                     valueBox.FocusLost:Connect(function() focus(false) end)
                 end
-                thumb.UIStroke.Thickness = 1.5
-                VexUI:AddThemeObject(thumb.UIStroke, {Color = "ElementColor"})
+                thumb.UIStroke.Enabled = false
                 VexUI:AddThemeObject(thumb, {BackgroundColor3 = "Accent"})
-                VexUI:Create("UIGradient", {Parent = fill,
-                    Transparency = NumberSequence.new(0.35, 0)})
             end
             local value = NormalizeValue(Slider.Value.Default)
             local destroyed, editing = false, false
             local inputOwner, phase, startValue
             local scrollWasEnabled, movedConnection, endedConnection
-            local renderSize = UserInputService.TouchEnabled
-                and math.ceil(14 / math.max(0.05, Main.UIScale.Scale)) or (Window.Layout == "Compact" and 12 or 13)
             local function Paint()
                 local fraction = Ratio(value)
                 fill.Size = UDim2.new(fraction, 0, 1, 0)
                 thumb.Position = UDim2.new(fraction, 0, 0.5, 0)
-                thumb.Size = UDim2.fromOffset(renderSize, renderSize)
-                if Window.Layout == "Compact" then thumb.UIStroke.Transparency = Slider.Locked and 0.55 or 0 end
                 fill.BackgroundTransparency = Slider.Locked and 0.55 or 0
                 thumb.BackgroundTransparency = Slider.Locked and 0.5 or 0
                 valueBox.TextEditable = not Slider.Locked
@@ -4210,8 +4211,6 @@ function UI:_BuildWindow(Config, startup)
                     HoldingSlider = false
                     if RightScroll.Parent then RightScroll.ScrollingEnabled = scrollWasEnabled end
                 end
-                renderSize = UserInputService.TouchEnabled
-                    and math.ceil(14 / math.max(0.05, Main.UIScale.Scale)) or (Window.Layout == "Compact" and 12 or 13)
                 if not destroyed then Paint() end
                 if notify and value ~= startValue then NotifyAction(Slider.Title, FormatValue(value)) end
             end
@@ -4223,14 +4222,12 @@ function UI:_BuildWindow(Config, startup)
                 local fraction = math.clamp((position.X - rail.AbsolutePosition.X) / math.max(1, rail.AbsoluteSize.X), 0, 1)
                 Set(Slider.Value.Min + fraction * (Slider.Value.Max - Slider.Value.Min), false)
             end
-            local function ClaimDrag(touch)
+            local function ClaimDrag()
                 if HoldingSlider or not CanUse() then StopDrag(false); return false end
                 phase = "dragging"
                 HoldingSlider = true
                 scrollWasEnabled = RightScroll.ScrollingEnabled
                 RightScroll.ScrollingEnabled = false
-                renderSize = touch and math.ceil(14 / math.max(0.05, Main.UIScale.Scale)) or (Window.Layout == "Compact" and 12 or 13)
-                Paint()
                 return true
             end
             hit.InputBegan:Connect(function(input)
@@ -4241,12 +4238,26 @@ function UI:_BuildWindow(Config, startup)
 
                 inputOwner = input
                 startValue = value
-                if not ClaimDrag(touch) then return end
-                MoveTo(input.Position)
+                local origin = input.Position
+                if touch then
+                    -- Wait for horizontal intent so vertical swipes still scroll the page.
+                    phase = "pending"
+                elseif ClaimDrag() then
+                    MoveTo(origin)
+                else
+                    return
+                end
 
                 movedConnection = UserInputService.InputChanged:Connect(function(changed)
                     if not inputOwner then return end
                     if touch and changed == inputOwner then
+                        if phase == "pending" then
+                            local dx = math.abs(changed.Position.X - origin.X)
+                            local dy = math.abs(changed.Position.Y - origin.Y)
+                            if math.max(dx, dy) < 6 then return end
+                            if dy >= dx then StopDrag(false); return end
+                            if not ClaimDrag() then return end
+                        end
                         MoveTo(changed.Position)
                     elseif mouse and changed.UserInputType == Enum.UserInputType.MouseMovement then
                         MoveTo(changed.Position)
@@ -4255,6 +4266,10 @@ function UI:_BuildWindow(Config, startup)
                 endedConnection = UserInputService.InputEnded:Connect(function(ended)
                     if not inputOwner then return end
                     if (touch and ended == inputOwner) or (mouse and ended.UserInputType == Enum.UserInputType.MouseButton1) then
+                        if phase == "pending" and ended.UserInputState ~= Enum.UserInputState.Cancel
+                            and not HoldingSlider and math.abs(ended.Position.Y - origin.Y) < 6 then
+                            MoveTo(origin)
+                        end
                         StopDrag(true)
                     end
                 end)
@@ -4280,33 +4295,33 @@ function UI:_BuildWindow(Config, startup)
                 local touch = UserInputService.TouchEnabled
                 local compact = Window.Layout == "Compact"
                 local rowWidth = row.AbsoluteSize.X / scale
-                local inline = rowWidth >= (touch and 360 or 320)
-                local targetHeight = touch and math.max(32, math.ceil(40 / scale)) or (compact and 24 or 30)
-                if compact then
-                    textColumn.AnchorPoint = Vector2.new(0, inline and 0.5 or 0)
-                    textColumn.Position = inline and UDim2.fromScale(0, 0.5) or UDim2.fromOffset(0, 8)
-                end
+                local inline = rowWidth >= 320 and not touch
+                local targetHeight = touch and math.max(38, math.ceil(44 / scale)) or (compact and 26 or 30)
+                local thumbHeight = touch and math.max(14, math.ceil(16 / scale)) or (compact and 11 or 13)
+                local thumbWidth = (touch or compact) and math.round(thumbHeight * 1.75) or thumbHeight
+                local endInset = math.ceil(thumbWidth / 2) + 1
+                textColumn.AnchorPoint = Vector2.new(0, inline and 0.5 or 0)
+                textColumn.Position = inline and UDim2.fromScale(0, 0.5) or UDim2.fromOffset(0, 8)
                 textColumn.Size = inline and UDim2.new(compact and 0.46 or 0.52, -4, 0, 0) or UDim2.new(1, -82, 0, 0)
-                local headerHeight = math.max(compact and inline and 24 or 22, math.ceil(textColumn.AbsoluteSize.Y / scale))
+                local headerHeight = math.max(inline and 24 or 22, math.ceil(textColumn.AbsoluteSize.Y / scale))
                 local height = math.max(Slider.SizeY, inline and math.max(headerHeight + 12, targetHeight)
-                    or headerHeight + targetHeight + (compact and 14 or 12))
+                    or headerHeight + targetHeight + 14)
                 row.Size = UDim2.new(row.Size.X.Scale, row.Size.X.Offset, 0, height)
-                valueBox.Size = Window.Layout == "Compact" and UDim2.fromOffset(54, 23) or UDim2.fromOffset(48, 26)
-                if compact and inline then
-                    valueBox.Position = UDim2.new(1, -12, 0.5, -11)
-                    hit.Position = UDim2.new(0.46, 0, 0.5, -targetHeight / 2)
-                    hit.Size = UDim2.new(0.54, -78, 0, targetHeight)
+                local boxHeight = touch and 28 or (compact and 23 or 26)
+                valueBox.Size = UDim2.fromOffset(touch and 62 or (compact and 54 or 48), boxHeight)
+                if inline then
+                    valueBox.Position = UDim2.new(1, compact and -12 or -4, 0.5, -math.floor(boxHeight / 2))
+                    hit.Position = UDim2.new(compact and 0.46 or 0.52, 0, 0.5, -targetHeight / 2)
+                    hit.Size = UDim2.new(compact and 0.54 or 0.48, compact and -78 or -60, 0, targetHeight)
                 else
-                    valueBox.Position = inline and UDim2.new(1, -4, 0.5, -13) or UDim2.new(1, compact and -12 or -8, 0, 6)
-                    hit.Position = inline and UDim2.new(0.52, 0, 0.5, -targetHeight / 2)
-                        or UDim2.new(0, 8, 0, height - targetHeight - 4)
-                    hit.Size = inline and UDim2.new(0.48, -52, 0, targetHeight) or UDim2.new(1, -16, 0, targetHeight)
+                    valueBox.Position = UDim2.new(1, compact and -12 or -8, 0, touch and 4 or 6)
+                    hit.Position = UDim2.new(0, 4, 0, height - targetHeight - 2)
+                    hit.Size = UDim2.new(1, -8, 0, targetHeight)
                 end
-                rail.Size = UDim2.new(1, compact and -8 or -18, 0, touch and 5 or (compact and 3 or 5))
-                if not inputOwner then
-                    renderSize = touch and math.ceil(14 / scale) or (Window.Layout == "Compact" and 12 or 13)
-                    Paint()
-                end
+                -- Both extremes of the thumb stay inside the interactive region.
+                rail.Position = UDim2.new(0, endInset, 0.5, 0)
+                rail.Size = UDim2.new(1, -2 * endInset, 0, touch and math.max(5, math.ceil(6 / scale)) or 4)
+                thumb.Size = UDim2.fromOffset(thumbWidth, thumbHeight)
             end
             local connections = {
                 row:GetPropertyChangedSignal("AbsoluteSize"):Connect(Layout),
@@ -6416,21 +6431,49 @@ function UI:_BuildWindow(Config, startup)
             BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
             TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 200, ThemeID = {TextColor3 = "Text"},
         })
-        -- A small, theme-coloured signature drawn with native controls.
+        -- Header wordmark and the two-colour A from the supplied artwork.
         local brand = VexUI:Create("TextLabel", {
             Name = "CompactBrand", Parent = Main, Text = Window.Name,
-            Position = UDim2.fromOffset(47, 12), Size = UDim2.fromOffset(106, 28),
+            Position = UDim2.fromOffset(50, 12), Size = UDim2.fromOffset(106, 28),
             BackgroundTransparency = 1, TextSize = 18, Font = Enum.Font.GothamBold,
             TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
             ZIndex = 200, ThemeID = {TextColor3 = "Text"},
         })
-        for i, height in ipairs({12, 20, 15}) do
-            VexUI:Create("Frame", {
-                Name = "BrandBar" .. i, Parent = brand, AnchorPoint = Vector2.new(0.5, 0.5),
-                Position = UDim2.new(0, -29 + (i - 1) * 8, 0.5, 0), Size = UDim2.fromOffset(5, height),
-                Rotation = 26, ZIndex = 201, BackgroundTransparency = i == 1 and 0.28 or 0,
-                ThemeID = {BackgroundColor3 = i == 3 and "Text" or "Accent"},
-            }, {VexUI:Create("UICorner", {CornerRadius = UDim.new(0, 2)})})
+        do
+            -- Trace the 525 x 299 ink bounds. The gaps, including the counter, stay transparent.
+            local mark = VexUI:Create("Frame", {
+                Name = "AeroMark", Parent = brand, Position = UDim2.fromOffset(-37, 5),
+                Size = UDim2.fromOffset(30, 17), BackgroundTransparency = 1, ZIndex = 201,
+            })
+            local function band(rowIndex, left, right, blue)
+                local width = (right - left) / 525
+                local blur = math.min(0.48, 7 / (right - left))
+                VexUI:Create("Frame", {
+                    Name = blue and "Dot" or "Stroke", Parent = mark, BorderSizePixel = 0,
+                    Position = UDim2.fromScale(left / 525, rowIndex / 17),
+                    Size = UDim2.fromScale(width, 1 / 17), ZIndex = 201,
+                    BackgroundColor3 = Color3.fromRGB(94, 194, 252),
+                    ThemeID = not blue and {BackgroundColor3 = "Text"} or nil,
+                }, {VexUI:Create("UIGradient", {Transparency = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(blur, 0),
+                    NumberSequenceKeypoint.new(1 - blur, 0), NumberSequenceKeypoint.new(1, 0.35),
+                })})})
+            end
+            for i = 0, 16 do
+                local t = (i + 0.5) / 17
+                local left, right = 252 * (1 - t), 360 + 72 * t
+                local innerLeft, innerRight = 352 - 250 * t, 269 + 78 * t
+                if innerLeft >= innerRight or (t >= 172 / 299 and t < 237 / 299) then
+                    band(i, left, right)
+                else
+                    band(i, left, innerLeft)
+                    band(i, innerRight, right)
+                end
+                if t >= 216 / 299 then
+                    local x = 457 - 14 * (299 * t - 216) / 83
+                    band(i, x, x + 68, true)
+                end
+            end
         end
         for _, name in ipairs({"AppearanceButton", "SettingsButton", "DiscordButton"}) do
             local button = Main:FindFirstChild(name)
@@ -6483,7 +6526,7 @@ function UI:_BuildWindow(Config, startup)
             tray.Visible = count > 0
             tray.Position = UDim2.fromOffset(center, 26)
             tray.Size = UDim2.fromOffset(width + 10, 34)
-            local brandWidth = math.min(left - 58, self.SideBarWidth > 0 and self.SideBarWidth - 53 or 108)
+            local brandWidth = math.min(left - 61, self.SideBarWidth > 0 and self.SideBarWidth - 56 or 108)
             brand.Size = UDim2.fromOffset(math.max(0, brandWidth), 28)
             brand.TextSize = 18
             brand.TextTransparency = brandWidth < 52 and 1 or 0
