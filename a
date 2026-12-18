@@ -182,6 +182,7 @@ end
 -- Keep the darkest tones on the canvas and add contrast in small steps.
 do
     local dark = VexUI.Themes.Dark
+    dark.BrandDot = Color3.fromRGB(94, 194, 252)
     dark.CardHeader = Color3.fromRGB(34, 34, 37)
     dark.NavSelected = Color3.fromRGB(48, 48, 52)
     dark.NavHover = Color3.fromRGB(40, 40, 44)
@@ -1452,6 +1453,7 @@ function UI:_BuildWindow(Config, startup)
         Window.Theme = themeName
         UI.Theme = theme
         VexUI:UpdateTheme(nil, true)
+        if Window.RefreshWordmark then Window:RefreshWordmark(theme) end
         if ApplySeasonalTheme then ApplySeasonalTheme(themeName) end
         if previousTheme ~= themeName then NotifyAction("Theme changed", themeName) end
     end
@@ -6434,12 +6436,19 @@ function UI:_BuildWindow(Config, startup)
         -- Keep the signature dot on the same baseline as the wordmark.
         local brand = VexUI:Create("TextLabel", {
             Name = "CompactBrand", Parent = Main, RichText = Window.Name == "AERO",
-            Text = Window.Name == "AERO" and 'AERO<font color="#5EC2FC">.</font>' or Window.Name,
+            Text = Window.Name,
             Position = UDim2.fromOffset(18, 12), Size = UDim2.fromOffset(106, 28),
             BackgroundTransparency = 1, TextSize = 20, Font = Enum.Font.GothamBold,
             TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
             ZIndex = 200, ThemeID = {TextColor3 = "Text"},
         })
+        if Window.Name == "AERO" then
+            function Window:RefreshWordmark(theme)
+                local tint = theme.BrandDot or theme.Accent or theme.Text
+                brand.Text = 'AERO<font color="#' .. tint:ToHex() .. '">.</font>'
+            end
+            Window:RefreshWordmark(UI.Theme)
+        end
         for _, name in ipairs({"AppearanceButton", "SettingsButton", "DiscordButton"}) do
             local button = Main:FindFirstChild(name)
             if button then button.Visible = false end
@@ -6484,7 +6493,7 @@ function UI:_BuildWindow(Config, startup)
             local width = count * utilitySize + math.max(0, count - 1) * utilityGap
             local windowWidth = self.Size.X.Offset
             local right = windowWidth - (self.SideBarWidth > 0 and 82 or 114)
-            local center = math.min((windowWidth + self.SideBarWidth) / 2, right - width / 2)
+            local center = math.min(windowWidth / 2, right - width / 2)
             local left = center - width / 2
             self.HeaderUtilities.Size = UDim2.fromOffset(width, 28)
             self.HeaderUtilities.Position = UDim2.fromOffset(center, 12)
