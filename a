@@ -203,7 +203,8 @@ VexUI.Themes.Carbon.Outline = Color3.fromRGB(52, 52, 58)
 VexUI.Themes.Carbon.Muted = Color3.fromRGB(135, 135, 146)
 VexUI.Themes.Carbon.GlassPanel = VexUI.Themes.Carbon.ElementColor
 VexUI.Themes.Carbon.GlassEdge = VexUI.Themes.Carbon.Outline
-UI.Theme = VexUI.Themes["Dark"]
+VexUI.DefaultTheme = "Midnight"
+UI.Theme = VexUI.Themes[VexUI.DefaultTheme]
 
 VexUI.Language = "en"
 VexUI.Translations = {es = {
@@ -1160,7 +1161,7 @@ end
 function VexUI:StartupLoader(config)
     config = config or {}
     VexUI.Language = config.Language == "es" and "es" or "en"
-    local theme = self.Themes[config.Theme or "Dark"] or self.Themes.Dark
+    local theme = self.Themes[config.Theme] or self.Themes[VexUI.DefaultTheme]
     local function make(class, props, parent)
         local object = Instance.new(class)
         for key, value in pairs(props) do object[key] = value end
@@ -1397,7 +1398,7 @@ function UI:_BuildWindow(Config, startup)
         Icon = Config.Icon or nil,
         ToggleKey = Config.ToggleKey or Enum.KeyCode.RightShift,
         Transparent = Config.Transparent or false,
-        Theme = Config.Theme or "Dark",
+        Theme = Config.Theme or VexUI.DefaultTheme,
         Folder = Config.Folder,
         KeySystem = Config.KeySystem,
         Default = Config.Default or "Default",
