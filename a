@@ -6431,50 +6431,15 @@ function UI:_BuildWindow(Config, startup)
             BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
             TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 200, ThemeID = {TextColor3 = "Text"},
         })
-        -- Header wordmark and the two-colour A from the supplied artwork.
+        -- Keep the signature dot on the same baseline as the wordmark.
         local brand = VexUI:Create("TextLabel", {
-            Name = "CompactBrand", Parent = Main, Text = Window.Name,
-            Position = UDim2.fromOffset(50, 12), Size = UDim2.fromOffset(106, 28),
-            BackgroundTransparency = 1, TextSize = 18, Font = Enum.Font.GothamBold,
+            Name = "CompactBrand", Parent = Main, RichText = Window.Name == "AERO",
+            Text = Window.Name == "AERO" and 'AERO<font color="#5EC2FC">.</font>' or Window.Name,
+            Position = UDim2.fromOffset(18, 12), Size = UDim2.fromOffset(106, 28),
+            BackgroundTransparency = 1, TextSize = 20, Font = Enum.Font.GothamBold,
             TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
             ZIndex = 200, ThemeID = {TextColor3 = "Text"},
         })
-        do
-            -- Trace the 525 x 299 ink bounds. The gaps, including the counter, stay transparent.
-            local mark = VexUI:Create("Frame", {
-                Name = "AeroMark", Parent = brand, Position = UDim2.fromOffset(-37, 5),
-                Size = UDim2.fromOffset(30, 17), BackgroundTransparency = 1, ZIndex = 201,
-            })
-            local function band(rowIndex, left, right, blue)
-                local width = (right - left) / 525
-                local blur = math.min(0.48, 7 / (right - left))
-                VexUI:Create("Frame", {
-                    Name = blue and "Dot" or "Stroke", Parent = mark, BorderSizePixel = 0,
-                    Position = UDim2.fromScale(left / 525, rowIndex / 17),
-                    Size = UDim2.fromScale(width, 1 / 17), ZIndex = 201,
-                    BackgroundColor3 = Color3.fromRGB(94, 194, 252),
-                    ThemeID = not blue and {BackgroundColor3 = "Text"} or nil,
-                }, {VexUI:Create("UIGradient", {Transparency = NumberSequence.new({
-                    NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(blur, 0),
-                    NumberSequenceKeypoint.new(1 - blur, 0), NumberSequenceKeypoint.new(1, 0.35),
-                })})})
-            end
-            for i = 0, 16 do
-                local t = (i + 0.5) / 17
-                local left, right = 252 * (1 - t), 360 + 72 * t
-                local innerLeft, innerRight = 352 - 250 * t, 269 + 78 * t
-                if innerLeft >= innerRight or (t >= 172 / 299 and t < 237 / 299) then
-                    band(i, left, right)
-                else
-                    band(i, left, innerLeft)
-                    band(i, innerRight, right)
-                end
-                if t >= 216 / 299 then
-                    local x = 457 - 14 * (299 * t - 216) / 83
-                    band(i, x, x + 68, true)
-                end
-            end
-        end
         for _, name in ipairs({"AppearanceButton", "SettingsButton", "DiscordButton"}) do
             local button = Main:FindFirstChild(name)
             if button then button.Visible = false end
@@ -6526,10 +6491,10 @@ function UI:_BuildWindow(Config, startup)
             tray.Visible = count > 0
             tray.Position = UDim2.fromOffset(center, 26)
             tray.Size = UDim2.fromOffset(width + 10, 34)
-            local brandWidth = math.min(left - 61, self.SideBarWidth > 0 and self.SideBarWidth - 56 or 108)
+            local brandWidth = math.min(left - 29, self.SideBarWidth > 0 and self.SideBarWidth - 56 or 108)
             brand.Size = UDim2.fromOffset(math.max(0, brandWidth), 28)
-            brand.TextSize = 18
-            brand.TextTransparency = brandWidth < 52 and 1 or 0
+            brand.TextSize = 20
+            brand.TextTransparency = brandWidth < 68 and 1 or 0
             return left
         end
         local searchLabel = VexUI:Create("TextLabel", {Parent=searchButton, Text="Search", BackgroundTransparency=1,
